@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login & Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(120deg, #2c3e50, #4ca1af);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .container {
+            width: 380px;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(25px);
+            padding: 45px 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            color: white;
+            text-align: center;
+        }
+
+        h2 { margin-bottom: 25px; font-weight: 500; }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: none;
+            background: white;
+            color: #2c3e50;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #e6e6e6;
+            transform: translateY(-2px);
+        }
+
+        a {
+            color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        #signupForm, #homeSection {
+            display: none;
+        }
+
+        #message {
+            margin-top: 15px;
+            min-height: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- LOGIN -->
+    <div id="loginForm">
+        <h2>Welcome Back</h2>
+        <input type="text" id="loginName" placeholder="Username">
+        <input type="email" id="loginEmail" placeholder="Email">
+        <button onclick="login()">Login</button>
+        <p>New here? <a onclick="showSignup()">Create account</a></p>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="signupForm">
+        <h2>Create Account</h2>
+        <input type="text" id="signupName" placeholder="Username">
+        <input type="email" id="signupEmail" placeholder="Email">
+        <button onclick="signup()">Sign Up</button>
+        <p>Already registered? <a onclick="showLogin()">Login instead</a></p>
+    </div>
+
+    <!-- HOME -->
+    <div id="homeSection">
+        <h2 id="welcomeText"></h2>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div id="message"></div>
+</div>
+
+<script>
+
+function showSignup() {
+    loginForm.style.display = "none";
+    signupForm.style.display = "block";
+    message.innerText = "";
+}
+
+function showLogin() {
+    signupForm.style.display = "none";
+    loginForm.style.display = "block";
+    message.innerText = "";
+}
+
+function showHome(username) {
+    loginForm.style.display = "none";
+    signupForm.style.display = "none";
+    homeSection.style.display = "block";
+    welcomeText.innerText = "Hii " + username + " 👋";
+}
+
+function logout() {
+    homeSection.style.display = "none";
+    loginForm.style.display = "block";
+    message.innerText = "";
+}
+
+async function login() {
+    const name = loginName.value;
+    const email = loginEmail.value;
+
+    const response = await fetch("/api/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name, email})
+    });
+
+    const data = await response.json();
+
+    if(response.ok){
+        showHome(name);
+    } else {
+        message.style.color = "#ffd27f";
+        message.innerText = data.error;
+    }
+}
+
+async function signup() {
+    const name = signupName.value;
+    const email = signupEmail.value;
+
+    const response = await fetch("/api/signup", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name, email})
+    });
+
+    const data = await response.json();
+
+    message.style.color = response.ok ? "#a8ffb0" : "#ff9e9e";
+    message.innerText = data.message || data.error;
+}
+
+</script>
+
+</body>
+</html>
